@@ -1,47 +1,333 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
-    <title>Nodals Download</title>
+    <meta name="theme-color" content="#f6efe6">
+
+    <title>Nodals Files Downloader</title>
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/@vp-tw/cjk-web-fonts-taipei-sans-tc@0.0.1/dist/index.css"
+    >
+    <link
+        rel="stylesheet"
+        href="https://nodals.ccwu.cc/base.css"
+    >
+
     <style>
         body {
-            margin: 0;
-            min-height: 100vh;
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             align-items: center;
-            font-family: Arial, sans-serif;
-            color: #222;
-            background: #f7f7f7;
+            padding: 32px 16px;
+        }
+
+        header {
+            width: min(100%, 640px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+        }
+
+        .brand {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        select,
+        input,
+        button {
+            font: inherit;
+        }
+
+        select,
+        input {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text);
+            background: var(--panel-strong);
         }
 
         main {
-            width: min(90%, 560px);
-            padding: 32px;
-            box-sizing: border-box;
-            background: #fff;
-            border-radius: 12px;
-            text-align: center;
+            width: min(100%, 560px);
+            padding: 36px 28px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--panel);
+            box-shadow: 0 12px 36px var(--shadow);
         }
 
         h1 {
-            margin-top: 0;
+            margin: 0 0 8px;
+            font-size: clamp(1.7rem, 5vw, 2.2rem);
         }
 
-        p {
-            color: #666;
-            line-height: 1.6;
+        .slogan {
+            margin: 0 0 32px;
+            color: var(--muted);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .url-input {
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            border: 0;
+            border-radius: 10px;
+            color: white;
+            background: var(--primary);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: wait;
+        }
+
+        .description {
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        #status {
+            min-height: 1.5em;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            margin-top: 36px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            main {
+                padding: 28px 20px;
+            }
+
+            header {
+                margin-bottom: 32px;
+            }
         }
     </style>
 </head>
+
 <body>
+    <header>
+        <div class="brand">Nodals</div>
+
+        <select id="language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh-hans">简体中文</option>
+            <option value="zh-hant">繁體中文</option>
+        </select>
+    </header>
+
     <main>
-        <h1>Nodals Download</h1>
-        <p>Just nod all.</p>
-        <p>A simple and reliable GitHub download proxy.</p>
-        <p>Coming soon.</p>
+        <h1 data-i18n="title">Nodals Files Downloader</h1>
+        <p class="slogan" data-i18n="slogan">Just nod all.</p>
+
+        <form id="download-form">
+            <label for="url" data-i18n="urlLabel">
+                GitHub URL
+            </label>
+
+            <input
+                class="url-input"
+                id="url"
+                name="url"
+                type="url"
+                placeholder="Paste a GitHub URL"
+                data-i18n-placeholder="urlPlaceholder"
+                required
+            >
+
+            <button id="download-button" type="submit"
+                data-i18n="download">
+                Download
+            </button>
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <div class="description">
+            <p data-i18n="description">
+                A simple tool for downloading files from supported GitHub links.
+            </p>
+            <p data-i18n="limit">
+                Maximum file size: 100 MiB.
+            </p>
+        </div>
     </main>
+
+    <footer data-i18n="footer">
+        Nodals · Just nod all.
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                title: "Nodals Files Downloader",
+                slogan: "Just nod all.",
+                urlLabel: "GitHub URL",
+                urlPlaceholder: "Paste a GitHub URL",
+                download: "Download",
+                description: "A simple tool for downloading files from supported GitHub links.",
+                limit: "Maximum file size: 100 MiB.",
+                preparing: "Preparing your download...",
+                invalid: "Please enter a valid HTTPS URL.",
+                footer: "Nodals · Just nod all."
+            },
+
+            "zh-hans": {
+                title: "Nodals 文件下载器",
+                slogan: "Just nod all.",
+                urlLabel: "GitHub 链接",
+                urlPlaceholder: "粘贴 GitHub 链接",
+                download: "下载",
+                description: "一个用于下载受支持的 GitHub 文件链接的小工具。",
+                limit: "文件大小上限：100 MiB。",
+                preparing: "正在准备下载……",
+                invalid: "请输入有效的 HTTPS 链接。",
+                footer: "Nodals · Just nod all."
+            },
+
+            "zh-hant": {
+                title: "Nodals 檔案下載器",
+                slogan: "Just nod all.",
+                urlLabel: "GitHub 網址",
+                urlPlaceholder: "貼上 GitHub 網址",
+                download: "下載",
+                description: "一個用於下載受支援的 GitHub 檔案連結的小工具。",
+                limit: "檔案大小上限：100 MiB。",
+                preparing: "正在準備下載……",
+                invalid: "請輸入有效的 HTTPS 網址。",
+                footer: "Nodals · Just nod all."
+            }
+        };
+
+        const languageSelect = document.getElementById("language");
+        const form = document.getElementById("download-form");
+        const urlInput = document.getElementById("url");
+        const status = document.getElementById("status");
+        const downloadButton = document.getElementById("download-button");
+
+        function setLanguage(language) {
+            const dictionary = translations[language];
+
+            if (!dictionary) return;
+
+            document.documentElement.lang =
+                language === "zh-hans" ? "zh-Hans" :
+                language === "zh-hant" ? "zh-Hant" : "en";
+
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+                const key = element.dataset.i18n;
+                element.textContent = dictionary[key];
+            });
+
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+                const key = element.dataset.i18nPlaceholder;
+                element.placeholder = dictionary[key];
+            });
+
+            languageSelect.value = language;
+
+            try {
+                localStorage.setItem("nodals-downloader-language", language);
+            } catch (error) {
+                // Storage may be unavailable.
+            }
+        }
+
+        function getInitialLanguage() {
+            try {
+                const saved = localStorage.getItem("nodals-downloader-language");
+
+                if (translations[saved]) return saved;
+            } catch (error) {
+                // Use browser language instead.
+            }
+
+            const browserLanguage = navigator.language.toLowerCase();
+
+            if (browserLanguage.startsWith("zh")) {
+                if (
+                    browserLanguage.includes("tw") ||
+                    browserLanguage.includes("hk") ||
+                    browserLanguage.includes("mo") ||
+                    browserLanguage.includes("hant")
+                ) {
+                    return "zh-hant";
+                }
+
+                return "zh-hans";
+            }
+
+            return "en";
+        }
+
+        languageSelect.addEventListener("change", () => {
+            setLanguage(languageSelect.value);
+        });
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            const rawUrl = urlInput.value.trim();
+            const dictionary = translations[languageSelect.value];
+
+            let sourceUrl;
+
+            try {
+                sourceUrl = new URL(rawUrl);
+
+                if (sourceUrl.protocol !== "https:") {
+                    throw new Error("Invalid protocol");
+                }
+            } catch (error) {
+                status.textContent = dictionary.invalid;
+                return;
+            }
+
+            const downloadUrl = new URL("/api/download", location.origin);
+            downloadUrl.searchParams.set("url", sourceUrl.href);
+
+            status.textContent = dictionary.preparing;
+            downloadButton.disabled = true;
+
+            location.href = downloadUrl.href;
+
+            setTimeout(() => {
+                downloadButton.disabled = false;
+            }, 3000);
+        });
+
+        setLanguage(getInitialLanguage());
+    </script>
 </body>
 </html>
